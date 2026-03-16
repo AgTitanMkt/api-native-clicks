@@ -1,0 +1,79 @@
+<!-- script do debug -->
+<script>
+  async function carregarContadoresPorAltEUrl() {
+    const links = document.querySelectorAll("a[href]");
+    // trocar a senha
+    const API_KEY = "senha-da-api";
+
+    for (const link of links) {
+      const img = link.querySelector("img");
+      let altTexto = "";
+
+      if (img && img.alt && img.alt.trim() !== "") {
+        altTexto = img.alt.trim();
+      } else {
+        altTexto = link.innerText.trim();
+      }
+
+      if (!altTexto) continue;
+
+      let url = new URL(window.location.href);
+      let caminhos = url.pathname.split("/");
+
+      if (caminhos[caminhos.length - 1] === "") {
+        caminhos.pop();
+      }
+      caminhos.pop();
+
+      let url_origem = url.origin + caminhos.join("/");
+
+      try {
+        const urlApi = `https://click.datahooksbr.com/texto?alt=${encodeURIComponent(altTexto)}&url=${encodeURIComponent(url_origem)}`;
+
+        const response = await fetch(urlApi, {
+          method: "GET",
+          headers: {
+            "X-API-KEY": API_KEY,
+            Accept: "application/json",
+          },
+        });
+
+        if (!response.ok) continue;
+        const dados = await response.json();
+
+        if (dados && dados.length > 0) {
+          const totalCliques = dados[0].cliques_total || 0;
+
+          const antigo = link.querySelector(".badge-contador");
+          if (antigo) antigo.remove();
+
+          const badge = document.createElement("span");
+          badge.className = "badge-contador";
+          badge.innerHTML = `${totalCliques} clicks`;
+
+          badge.style.cssText = `
+            display: inline-flex ;
+            align-items: center ;
+            background-color: #2ed573 ;
+            color: white ;
+            font-size: 16px ;
+            font-weight: bold ;
+            padding: 4px 8px ;
+            border-radius: 10px ;
+            margin-left: 8px ;
+            vertical-align: middle ;
+            font-family: sans-serif ;
+            pointer-events: none ;
+            white-space: nowrap ;
+          `;
+
+          link.appendChild(badge);
+        }
+      } catch (erro) {
+        console.error(`Erro ao buscar dados para: ${altTexto}`, erro);
+      }
+    }
+  }
+
+  window.addEventListener("load", carregarContadoresPorAltEUrl);
+</script>

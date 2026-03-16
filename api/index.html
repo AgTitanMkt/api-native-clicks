@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interface Cliques</title>
+
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #fff;
+        color: #000;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      h1 {
+        color: #000;
+        text-align: center;
+        font-size: 2.5rem;
+      }
+
+      .filtros {
+        background: #f8f9fa;
+        padding: 25px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      #searchUrl {
+        width: 97.5%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+
+      #startDate {
+        width: 95%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+
+      #endDate {
+        width: 95%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+
+      #btnBuscar {
+        width: 99.5%;
+        padding: 10px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .text-f {
+        margin-bottom: 10px;
+      }
+
+      .date-start {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .div-start {
+        flex: 1;
+      }
+
+      .date-end {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Relatório</h1>
+
+      <div class="filtros">
+        <div class="text-f">
+          <p><strong>Filtrar por URL:</strong></p>
+          <input type="text" id="searchUrl" placeholder="Ex: exemplo.com" />
+        </div>
+
+        <div class="date-start">
+          <div class="div-start">
+            <label><strong>Data Inicial:</strong></label>
+            <input type="date" id="startDate" />
+          </div>
+          <div class="date-end">
+            <label><strong>Data Final:</strong></label>
+            <input type="date" id="endDate" />
+          </div>
+        </div>
+
+        <button id="btnBuscar">Pesquisar agora</button>
+      </div>
+
+      <div id="listaResultados">Use os filtros acima para buscar dados.</div>
+    </div>
+
+    <script>
+      const container = document.querySelector("#listaResultados");
+      const btnBuscar = document.querySelector("#btnBuscar");
+
+      async function buscarDados() {
+        const inputUrl = document.querySelector("#searchUrl");
+        const inputStart = document.querySelector("#startDate");
+        const inputEnd = document.querySelector("#endDate");
+
+        const urlBusca = inputUrl ? inputUrl.value : "";
+        const dataInicio = inputStart ? inputStart.value : "";
+        const dataFim = inputEnd ? inputEnd.value : "";
+
+        if (!dataInicio || !dataFim) {
+          alert("Por favor, selecione as datas de início e fim.");
+          return;
+        }
+
+        container.innerHTML =
+          "<em> Carregando todos os cliques do período...</em>";
+
+        try {
+          const urlBase = "https://click.datahooksbr.com/relatorio";
+          const params = new URLSearchParams({
+            url: urlBusca,
+            inicio: dataInicio,
+            fim: dataFim,
+          });
+
+          const resposta = await fetch(`${urlBase}?${params.toString()}`);
+
+          if (!resposta.ok) {
+            throw new Error(`Erro no servidor: ${resposta.status}`);
+          }
+
+          const dados = await resposta.json();
+
+          console.log("Dados recebidos da API:", dados);
+
+          exibirDados(dados);
+        } catch (erro) {
+          console.error("Erro na busca:", erro);
+          container.innerHTML = `<p style="color: red;"> Erro ao acessar a API: ${erro.message}</p>`;
+        }
+      }
+
+      function exibirDados(cliques) {
+        if (!Array.isArray(cliques) || cliques.length === 0) {
+          container.innerHTML =
+            "<p>Nenhum registro encontrado para este filtro.</p>";
+          return;
+        }
+
+        const agrupado = cliques.reduce((acc, item) => {
+          const chave = item.alt_text || "Sem descrição";
+
+          if (!acc[chave]) {
+            acc[chave] = {
+              titulo: chave,
+
+              total: item.cliques_total_url,
+              detalhes: [],
+            };
+          }
+
+          acc[chave].detalhes.push(item);
+          return acc;
+        }, {});
+
+        const cardsHtml = Object.values(agrupado)
+          .map((grupo) => {
+            return `
+        <div class="card" style="border: 1px solid #ddd; margin-bottom: 20px; padding: 15px; border-radius: 8px; background: white; box-shadow: 2px 2px 8px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; color: #007bff; font-size: 1.2em;">
+                     ${grupo.titulo}
+                </h3>
+                <span style="background: #28a745; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold;">
+                    ${grupo.total} Cliques
+                </span>
+            </div>
+            
+        </div>
+      `;
+          })
+          .join("");
+
+        container.innerHTML = cardsHtml;
+      }
+
+      btnBuscar.addEventListener("click", buscarDados);
+    </script>
+  </body>
+</html>

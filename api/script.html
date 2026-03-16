@@ -1,0 +1,42 @@
+<!-- script da página -->
+ <script>
+      document.addEventListener("click", function (e) {
+        const el = e.target.closest("a");
+
+        if (el && el.href && !el.href.startsWith(window.location.href + "#")) {
+          const imagemNoLink = el.querySelector("img");
+          let alt =
+            imagemNoLink?.alt?.trim() ||
+            el.innerText.trim() ||
+            "Sem identificação";
+
+          const urlUsuario = window.location.href;
+          let urlFinal = el.href;
+
+          if (urlUsuario.includes("id") && urlUsuario.includes("pid")) {
+            urlFinal += " - cliente real";
+          } else {
+            urlFinal += " - teste";
+          }
+          const headers = {
+            "Content-Type": "application/json",
+            // trocar a senha
+            "X-API-KEY": "senha-da-api",
+          };
+
+          const corpo = JSON.stringify({
+            url: urlFinal,
+            alt: alt,
+            url_origem: encodeURI(urlUsuario),
+          });
+
+          fetch("https://click.datahooksbr.com/registrar", {
+            method: "POST",
+            headers: headers,
+            body: corpo,
+            keepalive: true,
+            mode: "cors",
+          }).catch((err) => console.error("Erro ao enviar log:", err));
+        }
+      });
+    </script>
