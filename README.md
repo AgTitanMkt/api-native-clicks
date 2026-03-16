@@ -30,7 +30,7 @@ CREATE TABLE contador_links (
 ```
 CREATE TABLE dominios_autorizados (
     id SERIAL PRIMARY KEY,
-    dominio VARCHAR(255) UNIQUE NOT NULL, -- Ex: 'meusite.com.br'
+    dominio VARCHAR(255) UNIQUE NOT NULL,
     ativo BOOLEAN DEFAULT TRUE
 );
 ```

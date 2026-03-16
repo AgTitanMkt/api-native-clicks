@@ -11,8 +11,6 @@ load_dotenv()
 
 app = Flask(__name__)
 
-API_KEY_SECRET = os.getenv("API_KEY_SECRET")
-API_KEY_DADOS = os.getenv("API_KEY_DADOS")
 SENHA_MESTRA = os.getenv("SENHA_MESTRA_APP")
 
 CORS(app, resources={r"/*": {
@@ -72,10 +70,6 @@ def registrar():
     if not dominio_autorizado(origem):
         print(f"BLOQUEADO POR DOMÍNIO: {origem}")
         return jsonify({"erro": "Origem não autorizada"}), 403
-
-    if request.headers.get("X-API-KEY") != API_KEY_SECRET:
-        print("BLOQUEADO POR CHAVE API")
-        return jsonify({"erro": "Chave inválida"}), 401
 
     dados = request.get_json(silent=True) or {}
     url_clicada = dados.get("url")
@@ -167,10 +161,6 @@ def texto():
     if not dominio_autorizado(origem):
         print(f"!!! BLOQUEIO DOMÍNIO NO GET: {origem}", flush=True)
         return jsonify({"erro": "Origem não autorizada"}), 403
-
-    if request.headers.get("X-API-KEY") != API_KEY_DADOS:
-        print(f"!!! BLOQUEIO CHAVE NO GET: {request.headers.get('X-API-KEY')}", flush=True)
-        return jsonify({"erro": "Não autorizado"}), 401
     conn = None
     try: 
         alt_busca = request.args.get('alt', '').strip()

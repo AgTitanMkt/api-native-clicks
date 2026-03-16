@@ -2,8 +2,6 @@
 <script>
   async function carregarContadoresPorAltEUrl() {
     const links = document.querySelectorAll("a[href]");
-    // trocar a senha
-    const API_KEY = "senha-da-api";
 
     for (const link of links) {
       const img = link.querySelector("img");
@@ -33,7 +31,6 @@
         const response = await fetch(urlApi, {
           method: "GET",
           headers: {
-            "X-API-KEY": API_KEY,
             Accept: "application/json",
           },
         });
